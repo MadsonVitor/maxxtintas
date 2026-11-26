@@ -177,6 +177,8 @@ p{margin:0}
 .card .seta svg{width:18px;height:18px}
 .card:first-child{grid-row:span 1}
 
+@media (min-width:1025px){.colecoes{grid-auto-rows:clamp(460px,40vw,560px)}.colecoes .card__foto{aspect-ratio:auto;flex:1;min-height:0}}
+
 /* Casinhas (carrossel) */
 .casinhas{background:var(--lilas);position:relative;overflow:hidden}
 .casinhas::before{content:"";position:absolute;right:-10%;top:-20%;width:60%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,rgba(187,166,218,.45),rgba(187,166,218,0))}
