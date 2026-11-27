@@ -10,6 +10,28 @@
   if (!cena || !canvas) return;
 
   var semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- interface ---------- */
+  var nav = document.getElementById('topo');
+  var navMenu = document.getElementById('navMenu');
+  function menu(abrir) {
+    nav.classList.toggle('menu-aberto', abrir);
+    navMenu.setAttribute('aria-expanded', String(abrir));
+    navMenu.querySelector('.sr').textContent = abrir ? 'Fechar menu' : 'Abrir menu';
+  }
+  if (nav && navMenu) {
+    navMenu.addEventListener('click', function () { menu(!nav.classList.contains('menu-aberto')); });
+    nav.querySelectorAll('.nav-links a').forEach(function (a) { a.addEventListener('click', function () { menu(false); }); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') menu(false); });
+    var aoRolar = function () { nav.classList.toggle('solido', scrollY > 20); };
+    addEventListener('scroll', aoRolar, { passive: true }); aoRolar();
+  }
+  var amostras = document.getElementById('amostras');
+  if (amostras) amostras.addEventListener('click', function (e) {
+    var b = e.target.closest('.amostra'); if (!b) return;
+    amostras.querySelectorAll('.amostra').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    if (window.maxxTinta) window.maxxTinta(b.getAttribute('data-tinta'));
+  });
   var falhou = function (e) { console.warn('3D indisponível; usando fundo estático.', e); cena.classList.add('sem-3d'); };
 
   import(THREE_URL).then(function (THREE) {
@@ -117,8 +139,8 @@
 
     /* ---------- fita de tinta (geometria refeita a cada quadro para ondular) ---------- */
     var BASE_PTS = [
-      [-0.5, -0.35, 0.15], [-0.86, 0.36, 0.2], [-1.2, 0.8, 0.25], [-1.85, 0.66, 0.35],
-      [-2.35, 0.98, 0.3], [-2.62, 1.45, 0.2], [-2.92, 1.5, 0.12], [-3.05, 1.12, 0.08]
+      [-0.5, -0.35, 0.15], [-0.86, 0.36, 0.2], [-1.25, 0.78, 0.25], [-1.85, 0.7, 0.35],
+      [-2.3, 1.0, 0.3], [-2.55, 1.42, 0.2], [-2.95, 1.6, 0.12], [-3.3, 1.28, 0.08]
     ];
     var NS = 150, NK = 22;
     var geoFita = new THREE.BufferGeometry();
@@ -135,6 +157,11 @@
     raiz.add(fita);
     var pts = BASE_PTS.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
     var curva = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+    var NSUAVE = 48, suave = [], tmp = [];
+    for (var q1 = 0; q1 < NSUAVE; q1++) { suave.push(new THREE.Vector3()); tmp.push(new THREE.Vector3()); }
+    var curvaSuave = new THREE.CatmullRomCurve3(suave, false, 'centripetal');
+    var pAm = [], lim = new Float32Array(NS + 1), limS = new Float32Array(NS + 1), va = new THREE.Vector3(), vb = new THREE.Vector3();
+    for (var q0 = 0; q0 <= NS; q0++) pAm.push(new THREE.Vector3());
     var vP = new THREE.Vector3(), vT = new THREE.Vector3(), vW = new THREE.Vector3(), vH = new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1);
 
     function largura(t) { // larga na saída da lata, afina até a ponta arredondada
@@ -142,23 +169,46 @@
       var ponta = t > 0.88 ? Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.88) / 0.12, 2))) : 1;
       return Math.max(0.0001, base * ponta);
     }
-    function torcao(t, tempo) { return 1.3 + t * 0.9 + Math.sin(tempo * 0.8 + t * 3) * 0.08; }
+    function torcao(t, tempo) { return 1.3 + Math.min(t, 0.8) * 0.9 + Math.sin(tempo * 0.8 + t * 3) * 0.06 * (1 - t); }
 
     function montarFita(tempo) {
       for (var j = 0; j < pts.length; j++) {
-        var b = BASE_PTS[j], amp = j === 0 ? 0 : 0.045 * j / pts.length + 0.02;
+        var b = BASE_PTS[j], amp = j === 0 ? 0 : (j >= 5 ? 0.018 : 0.04);
         pts[j].set(b[0] + Math.sin(tempo * 0.9 + j * 0.8) * amp, b[1] + Math.cos(tempo * 1.1 + j) * amp, b[2] + Math.sin(tempo * 0.7 + j * 1.3) * amp);
       }
       curva.updateArcLengths();
+      // suaviza o trajeto (média ponderada repetida) para não haver curvas mais fechadas que a largura da fita
+      curva.getSpacedPoints(NSUAVE - 1).forEach(function (v, i) { suave[i].copy(v); });
+      for (var it = 0; it < 14; it++) {
+        for (var i2 = 1; i2 < NSUAVE - 1; i2++) tmp[i2].copy(suave[i2 - 1]).add(suave[i2 + 1]).addScaledVector(suave[i2], 2).multiplyScalar(0.25);
+        for (i2 = 1; i2 < NSUAVE - 1; i2++) suave[i2].copy(tmp[i2]);
+      }
+      curvaSuave.updateArcLengths();
+      // largura limitada pela curvatura (medida com pontos espaçados e suavizada),
+      // para a borda interna não dobrar sobre si mesma nas curvas fechadas
+      var s0, D = 6;
+      for (s0 = 0; s0 <= NS; s0++) curvaSuave.getPointAt(s0 / NS, pAm[s0]);
+      for (s0 = 0; s0 <= NS; s0++) {
+        var ia = Math.max(0, s0 - D), ib = Math.min(NS, s0 + D);
+        if (ib - s0 < 1 || s0 - ia < 1) { lim[s0] = 9; continue; }
+        va.subVectors(pAm[s0], pAm[ia]); vb.subVectors(pAm[ib], pAm[s0]);
+        var k = va.angleTo(vb) / (0.5 * (va.length() + vb.length()));
+        lim[s0] = 0.8 / Math.max(k, 1e-4);
+      }
+      for (s0 = 0; s0 <= NS; s0++) { // média móvel
+        var soma = 0, n = 0;
+        for (var d = -5; d <= 5; d++) { var j2 = s0 + d; if (j2 >= 0 && j2 <= NS) { soma += lim[j2]; n++; } }
+        limS[s0] = soma / n;
+      }
       var o = 0;
       for (var s = 0; s <= NS; s++) {
         var t = s / NS;
-        curva.getPointAt(t, vP);
-        curva.getTangentAt(t, vT);
+        vP.copy(pAm[s]);
+        curvaSuave.getTangentAt(t, vT);
         vW.copy(up).addScaledVector(vT, -up.dot(vT)).normalize();
         vW.applyAxisAngle(vT, torcao(t, tempo));
         vH.crossVectors(vT, vW).normalize();
-        var w = largura(t), h = Math.min(w * 0.5, t < 0.15 ? 0.12 - t * 0.45 : 0.05);
+        var w = Math.min(largura(t), limS[s]), h = Math.min(w * 0.5, t < 0.15 ? 0.12 - t * 0.45 : 0.05);
         for (var kk = 0; kk <= NK; kk++) {
           var ang = (kk / NK) * Math.PI * 2, c = Math.cos(ang), sn = Math.sin(ang);
           // seção "achatada" com bordas arredondadas
@@ -170,6 +220,13 @@
       }
       geoFita.attributes.position.needsUpdate = true;
       geoFita.computeVertexNormals();
+      // costura: o primeiro e o último vértice de cada anel são o mesmo ponto; média das normais tira o vinco
+      var nor = geoFita.attributes.normal.array;
+      for (var r = 0; r <= NS; r++) {
+        var i0 = r * (NK + 1) * 3, i1 = (r * (NK + 1) + NK) * 3;
+        for (var e = 0; e < 3; e++) { var m = (nor[i0 + e] + nor[i1 + e]) / 2; nor[i0 + e] = m; nor[i1 + e] = m; }
+      }
+      geoFita.attributes.normal.needsUpdate = true;
     }
 
     /* ---------- gotas caindo da ponta ---------- */
@@ -198,12 +255,19 @@
       var dist = camera.position.distanceTo(new THREE.Vector3(0, 0, 0));
       var altMundo = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist;
       var largMundo = altMundo * camera.aspect;
-      var paisagem = camera.aspect >= 1.05;
-      // diâmetro da lata ≈ 26% da largura no desktop (medido no mock), limitado pela altura
-      var escala = paisagem ? Math.min(largMundo * 0.112, altMundo * 0.22) : Math.min(largMundo * 0.2, altMundo * 0.12);
-      raiz.scale.setScalar(escala);
-      if (paisagem) raiz.position.set(largMundo * 0.25, altMundo * 0.01, 0);
-      else raiz.position.set(escala * 0.95, altMundo * 0.2, 0); // celular: composição inteira na metade de cima
+      var porPx = altMundo / Hh; // unidades do mundo por pixel (no plano da lata)
+      var paisagem = W >= 1000 && W / Hh > 1.2; // mesmo corte do CSS
+      if (paisagem) {
+        // mesmo "palco" 1672×941 do CSS: a lata fica onde está no mock
+        var u = Math.min(W / 1672, Hh / 941);
+        var ox = (W - 1672 * u) / 2, oy = (Hh - 941 * u) / 2;
+        raiz.scale.setScalar(198 * u * porPx);
+        raiz.position.set((ox + 1254 * u - W / 2) * porPx, -(oy + 445 * u - Hh / 2) * porPx, 0);
+      } else {
+        var escala = Math.min(largMundo * 0.2, altMundo * 0.12);
+        raiz.scale.setScalar(escala);
+        raiz.position.set(escala * 0.95, altMundo * 0.2, 0); // celular: composição na metade de cima
+      }
     }
     redimensionar();
     new ResizeObserver(function () { redimensionar(); if (semMovimento) desenhar(0); }).observe(cena);
@@ -229,7 +293,7 @@
       tampa.rotation.z = 0.32 + Math.sin(tempo * 0.7) * 0.04;
 
       montarFita(tempo);
-      curva.getPointAt(0.985, pontaFita);
+      curvaSuave.getPointAt(0.985, pontaFita);
       gotas.forEach(function (g, n) {
         var ciclo = semMovimento ? 0.35 + n * 0.25 : ((tempo * 0.42 + g.userData.fase) % 1);
         var queda = ciclo * ciclo * 1.6;

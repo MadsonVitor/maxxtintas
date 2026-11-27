@@ -4,19 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Maxx Tintas | Tintas em Natal/RN</title>
-<meta name="description" content="Maxx Tintas em Natal/RN: tintas para paredes internas, áreas externas, madeiras e metais.">
+<meta name="description" content="Maxx Tintas em Natal/RN: tintas para paredes internas, áreas externas, madeiras e metais. Fale com a loja pelo WhatsApp.">
 <meta name="theme-color" content="#0C1910">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
 <script src="assets/app.js" defer></script>
 </head>
 <body>
 
-<div class="cena" id="cena" aria-hidden="true">
-  <i class="cena-raios"></i>
-  <i class="cena-piso"></i>
-  <canvas class="cena-3d" id="cena3d"></canvas>
-  <i class="cena-vinheta"></i>
-</div>
+<header class="nav" id="topo">
+  <a class="h3 logo" href="#inicio" aria-label="Maxx Tintas, início">Maxx Tintas<span class="logo-ponto">.</span></a>
+  <nav class="nav-links" id="navLinks" aria-label="Principal">
+    <a class="lnk" href="#tintas">Tintas</a>
+    <a class="lnk" href="#cores">Cores</a>
+    <a class="lnk" href="#acessorios">Acessórios</a>
+  </nav>
+  <a class="btn2" href="https://wa.me/5584988028026?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener">
+    <span class="ico ico-whatsapp" aria-hidden="true"></span><span class="btn2-txt">Falar no WhatsApp</span>
+  </a>
+  <button class="nav-menu" id="navMenu" type="button" aria-expanded="false" aria-controls="navLinks"><span class="nav-menu-ico" aria-hidden="true"></span><span class="sr">Abrir menu</span></button>
+</header>
+
+<main>
+<section class="hero" id="inicio" aria-label="Apresentação">
+  <div class="cena" id="cena" aria-hidden="true">
+    <i class="cena-raios"></i>
+    <i class="cena-piso"></i>
+    <canvas class="cena-3d" id="cena3d"></canvas>
+    <i class="cena-vinheta"></i>
+  </div>
+
+  <div class="palco">
+    <div class="hero-txt">
+      <h1 class="hero-titulo">
+        <span class="h1">Sua casa,</span>
+        <span class="h1">em novas</span>
+        <span class="h2">cores.</span>
+      </h1>
+      <p class="t1"><span class="t1-leve">Encontre a tinta</span> ideal para cada ambiente.</p>
+      <a class="btn" href="#tintas">Explorar tintas <span class="ico ico-seta" aria-hidden="true"></span></a>
+    </div>
+
+    <ul class="rail" aria-label="Tintas por aplicação">
+      <li><a class="card2" href="#tintas"><span class="img img-paredes" aria-hidden="true"></span><span class="t2">Paredes<br>internas</span></a></li>
+      <li class="rail-div" aria-hidden="true"></li>
+      <li><a class="card2" href="#tintas"><span class="img img-areas" aria-hidden="true"></span><span class="t2">Áreas<br>externas</span></a></li>
+      <li class="rail-div" aria-hidden="true"></li>
+      <li><a class="card2" href="#tintas"><span class="img img-madeiras" aria-hidden="true"></span><span class="t2">Madeiras<br>e metais</span></a></li>
+    </ul>
+
+    <div class="card" role="group" aria-labelledby="cardTitulo">
+      <p class="t2" id="cardTitulo">Explore as cores</p>
+      <div class="amostras" id="amostras">
+        <button class="ico amostra amostra-1" type="button" data-tinta="#E9DCC3" aria-pressed="false" aria-label="Creme"></button>
+        <button class="ico amostra amostra-2" type="button" data-tinta="#CFB487" aria-pressed="false" aria-label="Areia"></button>
+        <button class="ico amostra amostra-3" type="button" data-tinta="#877B68" aria-pressed="false" aria-label="Cinza fendi"></button>
+        <button class="ico amostra amostra-4" type="button" data-tinta="#7E9C55" aria-pressed="true" aria-label="Verde sálvia"></button>
+        <button class="ico amostra amostra-5" type="button" data-tinta="#163D27" aria-pressed="false" aria-label="Verde floresta"></button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
 
 </body>
 </html>
