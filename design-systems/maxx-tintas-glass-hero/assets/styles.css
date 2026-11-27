@@ -1,0 +1,110 @@
+/* Maxx Tintas — recriação do mock "glass hero" */
+
+:root {
+  /* fundo (amostrado da referência) */
+  --bg-0: #0C1910;
+  --bg-1: #142417;
+  --bg-2: #1D3020;
+  --piso: #1C2A1A;
+  --piso-2: #23311F;
+
+  /* paleta */
+  --creme: #FDF0E0;
+  --salvia: #CDDBA0;
+  --areia: #E1C89E;
+  --amostra-1: #FAECD5;
+  --amostra-2: #E0C59A;
+  --amostra-3: #968976;
+  --amostra-4: #A9BC71;
+  --amostra-5: #0C2719;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg-0);
+  color: var(--creme);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+
+/* ---------- CENA (fundo do hero) ---------- */
+.cena {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(55% 60% at 50% 44%, var(--bg-2) 0%, var(--bg-1) 42%, var(--bg-0) 100%);
+}
+.cena > i { position: absolute; display: block; pointer-events: none; }
+
+/* feixes de luz diagonais vindos do alto à esquerda */
+.cena-raios {
+  inset: -10% -10% 0 -10%;
+  background:
+    conic-gradient(from 118deg at 4% -38%,
+      transparent 0deg,
+      rgba(196, 226, 168, .00) 6deg,
+      rgba(196, 226, 168, .10) 9deg,
+      transparent 13deg,
+      transparent 16deg,
+      rgba(196, 226, 168, .07) 18deg,
+      rgba(196, 226, 168, .12) 20deg,
+      transparent 24deg,
+      transparent 27deg,
+      rgba(196, 226, 168, .06) 29deg,
+      transparent 33deg,
+      rgba(196, 226, 168, .05) 37deg,
+      transparent 42deg,
+      transparent 360deg);
+  filter: blur(16px);
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 92%);
+          mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 92%);
+}
+
+/* piso: faixa inferior um pouco mais clara, com brilho perto da lata */
+.cena-piso {
+  inset: auto 0 0 0;
+  height: 40%;
+  background:
+    radial-gradient(40% 60% at 70% 30%, rgba(92, 105, 68, .3), transparent 70%),
+    linear-gradient(180deg, transparent 0%, rgba(30, 44, 27, .45) 45%, rgba(28, 40, 25, .6) 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 55%);
+          mask-image: linear-gradient(180deg, transparent 0%, #000 55%);
+}
+
+.cena-3d {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* vinheta nas bordas */
+.cena-vinheta {
+  inset: 0;
+  background: radial-gradient(85% 80% at 55% 48%, transparent 55%, rgba(6, 13, 8, .55) 100%);
+}
+
+/* sem WebGL: brilho verde no lugar da lata */
+.cena.sem-3d .cena-3d { display: none; }
+.cena.sem-3d::after {
+  content: "";
+  position: absolute;
+  right: 8%;
+  top: 22%;
+  width: min(34vw, 460px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, rgba(169, 188, 113, .45), transparent 65%);
+  filter: blur(10px);
+}
