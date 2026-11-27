@@ -455,13 +455,8 @@ ul { padding: 0; list-style: none; }
 .sec + .sec { border-top: 1px solid rgba(253, 240, 224, .06); }
 .sec-wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(20px, 4.5vw, 76px); }
 .sec-cab { max-width: 760px; margin-bottom: clamp(44px, 6vw, 72px); }
-.sec-rotulo {
-  display: inline-flex; align-items: center; gap: 10px;
-  font-size: 14px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--salvia);
-}
-.sec-rotulo::before { content: ""; width: 26px; height: 2px; background: currentColor; }
 .sec-titulo {
-  margin: 18px 0 0;
+  margin: 0;
   font-size: clamp(38px, 5.4vw, 76px);
   font-weight: 800;
   letter-spacing: -0.04em;
