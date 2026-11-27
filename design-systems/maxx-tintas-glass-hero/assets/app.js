@@ -12,6 +12,34 @@
   var semMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- interface ---------- */
+  document.documentElement.classList.add('js');
+  var ZAP = '5584988028026';
+  var linkZap = function (msg) { return 'https://wa.me/' + ZAP + '?text=' + encodeURIComponent(msg); };
+  document.querySelectorAll('[data-zap]').forEach(function (a) { a.href = linkZap(a.getAttribute('data-zap')); });
+
+  // revelar ao rolar
+  var revelar = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window && !semMovimento) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visto'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    revelar.forEach(function (el, i) { el.style.transitionDelay = (i % 4) * 80 + 'ms'; io.observe(el); });
+  } else revelar.forEach(function (el) { el.classList.add('visto'); });
+
+  // seção Cores: o tom escolhido pinta o ambiente (e a lata 3D do topo)
+  var tons = document.getElementById('tons'), ambiente = document.getElementById('ambiente');
+  if (tons && ambiente) tons.addEventListener('click', function (e) {
+    var b = e.target.closest('.tom'); if (!b) return;
+    var cor = b.getAttribute('data-cor'), nome = b.getAttribute('data-nome');
+    tons.querySelectorAll('.tom').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    ambiente.style.setProperty('--parede', cor);
+    document.getElementById('ambNome').textContent = nome;
+    document.getElementById('ambHex').textContent = cor.toUpperCase();
+    document.getElementById('ambZap').href = linkZap('Olá! Gostei do tom "' + nome + '" (' + cor.toUpperCase() + ') que vi no site. Podem me ajudar a achar essa cor?');
+    if (window.maxxTinta) window.maxxTinta(cor);
+  });
+  var ambZap = document.getElementById('ambZap');
+  if (ambZap) ambZap.href = linkZap('Olá! Gostei do tom "Verde sálvia" (#A9BC71) que vi no site. Podem me ajudar a achar essa cor?');
   var nav = document.getElementById('topo');
   var navMenu = document.getElementById('navMenu');
   function menu(abrir) {
