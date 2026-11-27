@@ -166,9 +166,11 @@
     raiz.add(tampa);
 
     /* ---------- fita de tinta (geometria refeita a cada quadro para ondular) ---------- */
+    // trajeto no espaço da própria lata (borda em y = 1.12, raio 1): sai da tinta,
+    // sobe por dentro, passa POR CIMA da borda com folga e cai para fora, à esquerda
     var BASE_PTS = [
-      [-0.5, -0.35, 0.15], [-0.86, 0.36, 0.2], [-1.25, 0.78, 0.25], [-1.85, 0.7, 0.35],
-      [-2.3, 1.0, 0.3], [-2.55, 1.42, 0.2], [-2.95, 1.6, 0.12], [-3.3, 1.28, 0.08]
+      [-0.38, -0.25, 0.3], [-0.58, 0.55, 0.3], [-0.84, 1.48, 0.32], [-1.3, 1.6, 0.4],
+      [-1.75, 1.55, 0.55], [-2.07, 2.0, 0.4], [-2.43, 2.3, 0.35], [-2.83, 2.07, 0.5]
     ];
     var NS = 150, NK = 22;
     var geoFita = new THREE.BufferGeometry();
@@ -182,7 +184,7 @@
     geoFita.setIndex(idx);
     var fita = new THREE.Mesh(geoFita, matTinta);
     fita.frustumCulled = false;
-    raiz.add(fita);
+    lata.add(fita); // acompanha a inclinação e o balanço da lata
     var pts = BASE_PTS.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); });
     var curva = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
     var NSUAVE = 48, suave = [], tmp = [];
@@ -197,7 +199,12 @@
       var ponta = t > 0.88 ? Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.88) / 0.12, 2))) : 1;
       return Math.max(0.0001, base * ponta);
     }
-    function torcao(t, tempo) { return 1.3 + Math.min(t, 0.8) * 0.9 + Math.sin(tempo * 0.8 + t * 3) * 0.06 * (1 - t); }
+    function torcao(t, tempo) {
+      // deitada sobre a borda (largura ao longo do aro) e girando depois para mostrar a face à câmera
+      var r = Math.min(1, Math.max(0, (t - 0.28) / 0.25));
+      r = r * r * (3 - 2 * r);
+      return 0.1 + r * 1.35 + Math.min(t, 0.8) * 0.5 + Math.sin(tempo * 0.8 + t * 3) * 0.06 * (1 - t);
+    }
 
     function montarFita(tempo) {
       for (var j = 0; j < pts.length; j++) {
@@ -207,7 +214,7 @@
       curva.updateArcLengths();
       // suaviza o trajeto (média ponderada repetida) para não haver curvas mais fechadas que a largura da fita
       curva.getSpacedPoints(NSUAVE - 1).forEach(function (v, i) { suave[i].copy(v); });
-      for (var it = 0; it < 14; it++) {
+      for (var it = 0; it < 12; it++) {
         for (var i2 = 1; i2 < NSUAVE - 1; i2++) tmp[i2].copy(suave[i2 - 1]).add(suave[i2 + 1]).addScaledVector(suave[i2], 2).multiplyScalar(0.25);
         for (i2 = 1; i2 < NSUAVE - 1; i2++) suave[i2].copy(tmp[i2]);
       }
@@ -322,6 +329,7 @@
 
       montarFita(tempo);
       curvaSuave.getPointAt(0.985, pontaFita);
+      pontaFita.applyQuaternion(lata.quaternion).add(lata.position); // da lata para o grupo raiz
       gotas.forEach(function (g, n) {
         var ciclo = semMovimento ? 0.35 + n * 0.25 : ((tempo * 0.42 + g.userData.fase) % 1);
         var queda = ciclo * ciclo * 1.6;
