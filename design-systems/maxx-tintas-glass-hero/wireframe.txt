@@ -1,0 +1,29 @@
++------------------------------------------------------------------------------------------------------+
+| nav                                                                                                  |
+| [h3: Maxtintas.]          [lnk: Tintas]  [lnk: Cores]  [lnk: Acessórios]                             |
+|                                                         [btn2: [ico:whatsapp] Falar no WhatsApp]     |
++------------------------------------------------------------------------------------------------------+
+
++--------------------------------------------------+  +------------------------------------------------+
+| hero                                             |  | media                                          |
+|                                                  |  | [img: fita de tinta verde saindo da lata]      |
+| [h1: Sua casa,]                                  |  | [img: lata de vidro com tinta verde, tampa     |
+| [h1: em novas]                                   |  |       metálica flutuando e alça de arame]      |
+| [h2: cores.]                                     |  |                                                |
+| [t1: Encontre a tinta ideal para cada ambiente.] |  |                                                |
+|                                                  |  |                                                |
+| [btn: Explorar tintas [ico:arrow-right]]         |  |                                                |
+|                                                  |  |             +--------------------------------+ |
++--------------------------------------------------+  |             | card                           | |
+                                                      |             | [t2: Explore as cores]         | |
++--------------------------------------------------+  |             | [ico:amostra-creme]            | |
+| rail                                             |  |             | [ico:amostra-areia]            | |
+| +--------------+ | +--------------+ | +----------+|  |             | [ico:amostra-cinza]            | |
+| | card2        | | | card2        | | | card2    ||  |             | [ico:amostra-verde-claro]      | |
+| | [img: ...]   | | | [img: ...]   | | | [img:...]||  |             | [ico:amostra-verde-escuro]     | |
+| | [t2: Paredes]| | | [t2: Áreas]  | | | [t2:     ||  |             +--------------------------------+ |
+| | [t2:internas]| | | [t2:externas]| | | Madeiras]||  +------------------------------------------------+
+| |              | | |              | | | [t2: e   ||
+| |              | | |              | | | metais]  ||
+| +--------------+ | +--------------+ | +----------+|
++--------------------------------------------------+
