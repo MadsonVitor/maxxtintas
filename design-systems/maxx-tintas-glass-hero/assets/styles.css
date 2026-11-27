@@ -75,8 +75,12 @@ ul { padding: 0; list-style: none; }
 }
 .lnk:hover { color: var(--salvia); }
 
-/* ícones: dimensões reservadas; arte entra na etapa 4 */
-.ico { display: inline-block; flex: none; }
+/* ícones (SVG em assets/) */
+.ico { display: inline-block; flex: none; background: center / contain no-repeat; }
+.ico-whatsapp { background-image: url("ico-whatsapp.svg"); }
+.ico-seta { background-image: url("ico-seta.svg"); transition: transform .25s cubic-bezier(.2, .7, .2, 1); }
+.btn:hover .ico-seta { transform: translateX(4px); }
+.amostra { background-image: none; }
 
 /* ---------- NAV ---------- */
 .nav {
@@ -199,11 +203,15 @@ ul { padding: 0; list-style: none; }
   height: calc(83 * var(--u));
   border-radius: calc(11 * var(--u));
   flex: none;
-  background: rgba(225, 200, 158, .22);
+  background: rgba(225, 200, 158, .22) center / cover no-repeat;
   box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, .3);
   transition: transform .3s cubic-bezier(.2, .7, .2, 1);
 }
 .card2:hover .img { transform: translateY(-3px); }
+.card2 .img-paredes { background-image: url("img-paredes.jpg"); }
+.card2 .img-areas { background-image: url("img-areas.jpg"); }
+.card2 .img-madeiras { background-image: url("img-madeiras.jpg"); }
+.rail .t2 { font-weight: 600; }
 .card2:hover .t2 { color: var(--salvia); }
 
 /* card de vidro "Explore as cores" */
